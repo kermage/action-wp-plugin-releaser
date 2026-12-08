@@ -10,6 +10,9 @@ inputs:
   slug:
     description: Custom plugin slug
     # default: ${GITHUB_REPOSITORY#*/}
+  version:
+    description: Custom plugin version
+    # default: ${GITHUB_REF_NAME}
   assets:
     description: Path to the assets
     # default: .wporg
@@ -38,6 +41,7 @@ runs:
       id: archive
       with:
         slug: ${{ inputs.slug }}
+        version: ${{ inputs.version }}
 
     - run: ${{ github.action_path }}/setup.sh
       shell: bash
@@ -47,6 +51,7 @@ runs:
       id: action
       env:
         INPUT_SLUG: ${{ inputs.slug }}
+        INPUT_VERSION: ${{ inputs.version }}
         INPUT_DRYRUN: ${{ inputs.dryrun }}
         INPUT_ASSETS: ${{ inputs.assets }}
         EXPORT_DIR: ${{ steps.archive.outputs.export-dir }}

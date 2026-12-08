@@ -5,7 +5,7 @@ set -eu
 INPUT_SLUG="${INPUT_SLUG:-${GITHUB_REPOSITORY#*/}}"
 INPUT_ASSETS="${INPUT_ASSETS:-.wporg}"
 INPUT_DRYRUN="${INPUT_DRYRUN:-false}"
-VERSION="${GITHUB_REF_NAME}"
+VERSION="${INPUT_VERSION:-${GITHUB_REF_NAME}}"
 [[ "$VERSION" =~ ^v[0-9] ]] && VERSION="${VERSION#v}"
 SVN_URL="https://plugins.svn.wordpress.org/${INPUT_SLUG}"
 TAG_URL="${SVN_URL}/tags/${VERSION}"

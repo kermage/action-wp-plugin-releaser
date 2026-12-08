@@ -3,7 +3,7 @@ name: Actual Test
 on:
   push:
     branches:
-      - main
+      - '**'
 
 env:
   WPPR_REPOSITORY: WordPress/hello-dolly
@@ -13,6 +13,14 @@ env:
 jobs:
   action:
     runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        include:
+          - version: ''
+            expected: ${{ github.ref_name }}
+          - version: v0.0.0-test
+            expected: 0.0.0-test
 
     steps:
       - name: Checkout repository
@@ -30,9 +38,22 @@ jobs:
         id: release
         with:
           slug: ${{ env.WPPR_SLUG }}
+          version: ${{ matrix.version }}
           dryrun: ${{ env.WPPR_DRYRUN }}
+
+      - name: Check version
+        env:
+          SVN_DIR: ${{ steps.release.outputs.svn-dir }}
+          PLUGIN_ZIP: ${{ steps.release.outputs.plugin-zip }}
+          EXPECTED_ZIP: ${{ env.WPPR_SLUG }}-${{ matrix.expected }}.zip
+          EXPECTED_TAG: tags/${{ matrix.expected }}
+        run: |
+          echo "Got: $(basename "$PLUGIN_ZIP"), want: $EXPECTED_ZIP"
+          [[ "$(basename "$PLUGIN_ZIP")" == "$EXPECTED_ZIP" ]]
+          echo "Want: $EXPECTED_TAG"
+          [[ -d "$SVN_DIR/$EXPECTED_TAG" ]]
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.release.outputs.plugin-slug }}
+          name: ${{ steps.release.outputs.plugin-slug }}-${{ matrix.expected }}
           path: ${{ steps.release.outputs.export-dir }}
